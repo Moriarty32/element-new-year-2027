@@ -39,7 +39,7 @@ plain = '''С Новым 2027 годом!
 
 https://element.ru/
 '''
-assets = {'LOGO': ('logo.png', 'image/png'), 'HERO': ('hero-2027.jpg', 'image/jpeg')}
+assets = {'LOGO': ('logo-blue.png', 'image/png'), 'HERO': ('hero-2027.jpg', 'image/jpeg')}
 
 def render(mode):
     html = template.replace('{{WEB_URL}}', base)
@@ -84,7 +84,7 @@ for name, mime in assets.values():
 with zipfile.ZipFile(ROOT / 'element-prospects-2027-email.zip', 'w', compression=zipfile.ZIP_DEFLATED) as z:
     for name in ['index.html', 'email.html', 'email.txt', 'preview-offline.html',
                  'element-prospects-2027.eml', 'campaign.json', 'README.md', 'validation.json',
-                 'assets/logo.png', 'assets/hero-2027.jpg', 'assets/hero-prompt.txt']:
+                 'assets/logo-blue.png', 'assets/hero-2027.jpg', 'assets/hero-prompt.txt']:
         path = ROOT / name
         if path.exists():
             z.write(path, name)
