@@ -10,7 +10,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('paper-hero.jpg', 'jpeg'), 'FIR': ('paper-foot.jpg', 'jpeg'), 'WALL': ('paper-wall.jpg', 'jpeg')}
+ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('gold-tree.jpg', 'jpeg'), 'FIR': ('gold-fir.jpg', 'jpeg')}
 
 def body_rows(copy):
     body = copy.split('Дорогие коллеги!', 1)[1].split('С наступающим Новым годом!', 1)[0].strip()
@@ -42,8 +42,7 @@ def build(folder, base_url=None):
 
     def render(mode):
         page = layout.replace('{{WEB_LINK}}', link if mode in ('cid','https') else '')
-        web_css = ('.surround{background-size:cover!important;background-attachment:fixed;background-position:center center!important}'
-                   '.card{box-shadow:0 15px 65px rgba(0,0,0,.32)}')
+        web_css = '.card{box-shadow:0 18px 60px rgba(0,0,0,.32)}'
         page = page.replace('{{WEB_CSS}}', web_css if mode in ('local','data') else '')
         for key,(name,subtype) in ASSETS.items():
             src = 'assets/' + name
