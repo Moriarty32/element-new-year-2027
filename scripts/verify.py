@@ -16,10 +16,12 @@ class Document(HTMLParser):
     def __init__(self, value):
         super().__init__(convert_charrefs=True)
         self.images, self.links, self.tables, self.tags = [], [], [], []
+        self.backgrounds = []
         self.feed(value)
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
         self.tags.append(tag)
+        if 'background' in d: self.backgrounds.append(d['background'])
         if tag == 'img': self.images.append(d)
         if tag == 'a': self.links.append(d)
         if tag == 'table': self.tables.append(d)
@@ -53,25 +55,26 @@ def verify(folder):
     assert message.get_body(('plain',)).get_content().replace('\r\n','\n').strip() == copy.strip()
     cid_html = message.get_body(('html',)).get_content()
     parts = {p['Content-ID'].strip('<>'):p for p in message.walk() if p['Content-ID']}
-    assert len(parts) == 3
-    images = ['logo-gold.png', 'gold-tree.jpg', 'gold-fir.jpg']
+    assert len(parts) == 4
+    images = ['paper-hero.jpg', 'logo-ink.png', 'paper-foot.jpg', 'paper-wall.jpg']
     for mode, source in [('https',email_html),('cid',cid_html),('local',(folder/'index.html').read_text()),
                          ('data',(folder/'preview-offline.html').read_text())]:
         doc = Document(source)
-        assert not re.search(r'\{\{|background-image|font-face|calc\(',source)
+        assert not re.search(r'\{\{|font-face|calc\(',source)
         assert '<!--[if mso]>' in source and 'width="640"' in source
         assert all(t.get('role')=='presentation' for t in doc.tables)
         assert {'script','iframe','link'}.isdisjoint(doc.tags)
         assert [a['href'] for a in doc.links] == ['https://element.ru/'] + ([base] if mode in ('https','cid') else [])
-        visible = normalize(html.unescape(re.sub('<[^>]*>', ' ',source)))
+        # A single aria-hidden separator sits between the body and sign-off.
+        visible = normalize(html.unescape(re.sub('<[^>]*>', ' ',source)).replace('★︎', ' '))
         assert 'В будущее — вместе!' in visible
         assert visible.split('Дорогие коллеги! ')[1].split(' Открыть открытку в браузере')[0] == expected
         assert len(doc.images) == 3
-        assert doc.images[0]['alt']=='ELEMENT GROUP' and '2027' in doc.images[1]['alt']
+        assert doc.images[1]['alt']=='ELEMENT GROUP' and '2027' in doc.images[0]['alt']
         assert doc.images[2]['alt']=='' and doc.images[2]['role']=='presentation'
-        for img,name in zip(doc.images, images):
-            assert img['width'] and img['height']
-            src = img['src']
+        assert len(doc.backgrounds)==1 and 'bgcolor="#191618"' in source
+        assert all(img['width'] and img['height'] for img in doc.images)
+        for src,name in zip([img['src'] for img in doc.images]+doc.backgrounds,images):
             asset = 'assets/'+name
             content = (folder/asset).read_bytes()
             assert content == (ROOT/asset).read_bytes()
@@ -89,21 +92,21 @@ def verify(folder):
                                     'campaign.json','README.md',prefix+'.eml', *('assets/'+i for i in images)}
         for path in z.namelist():
             assert z.read(path) == (folder/path).read_bytes()
-    ratios = {key:contrast(color,'#0e0906') for key,color in {
-        'body':'#f4eade','title':'#fff4df','greeting':'#ffdfaa','wish':'#f2c583','signature':'#e3d6c6'}.items()}
-    ratios['browser_link'] = contrast('#d8c6ae','#201b17')
+    ratios = {key:contrast(color,'#ffffff') for key,color in {
+        'body':'#2e2a29','title':'#191618','greeting':'#795318','wish':'#805715','signature':'#403935','emphasis':'#875a13'}.items()}
+    ratios['browser_link'] = contrast('#d8c6ae','#191618')
     assert min(ratios.values()) >= 4.5
     results = dict(file_validation='passed',email_html_bytes=len(email_html.encode()),
                    images_bytes=sum((folder/'assets'/i).stat().st_size for i in images),
                    approved_text_matches_all_versions=True, eml_inline_images=len(parts),
                    zip_verified=True, contrast_ratios=ratios, email_clients_tested=[])
     browser = folder/'output/playwright/browser-validation.json'
-    if browser.exists() and browser.stat().st_mtime >= (folder/'templates/card.html' if (folder/'templates/card.html').exists() else ROOT/'templates/card.html').stat().st_mtime:
+    if browser.exists() and browser.stat().st_mtime >= max((folder/'index.html').stat().st_mtime, (ROOT/'templates/card.html').stat().st_mtime):
         checks = json.loads(browser.read_text())
         assert [c['width'] for c in checks]==[320,375,390,640,1280]
         for c in checks:
             assert c['width']==c['scrollWidth'] and c['card']==min(c['width'],640)
-            assert c['images']==[[480,238],[1280,640],[1280,192]]
+            assert c['images']==[[1280,640],[480,238],[1280,204]]
         results['chromium_browser_checks']=checks
     (folder/'validation.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     print(prefix, 'OK', len(results.get('chromium_browser_checks',[])), 'browser sizes',ratios)
