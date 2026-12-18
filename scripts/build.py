@@ -10,7 +10,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('gold-tree.jpg', 'jpeg'), 'FIR': ('gold-fir.jpg', 'jpeg')}
+ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('navy-tree.jpg', 'jpeg'), 'FIR': ('navy-fir.jpg', 'jpeg')}
 
 def body_rows(copy):
     body = copy.split('Дорогие коллеги!', 1)[1].split('С наступающим Новым годом!', 1)[0].strip()
@@ -19,14 +19,14 @@ def body_rows(copy):
         value = html.escape(paragraph)
         value = re.sub(r'(?<!\S)([ВвСсИиКкУуАа]|на|за|не|по|из|для|2027) ', r'\1&nbsp;', value)
         value = value.replace(' — ', '&nbsp;— ')
-        value = value.replace('2027&nbsp;годом!', '<strong style="color:#795318;">2027&nbsp;годом!</strong>')
+        value = value.replace('2027&nbsp;годом!', '<strong style="color:#72550a;">2027&nbsp;годом!</strong>')
         value = value.replace('вместе с&nbsp;нами.', 'вместе&nbsp;с&nbsp;нами.')
         value = value.replace('заветных мечтаний.', 'заветных&nbsp;мечтаний.')
         if paragraph.startswith('И пусть технологии'):
-            rows.append(f"""<tr><td class="wish" align="center" style="padding:8px 10px 28px;color:#805715;font:italic 24px/33px Georgia,'Times New Roman',serif;">{value}</td></tr>""")
+            rows.append(f"""<tr><td class="wish" align="center" style="padding:8px 10px 28px;color:#785a0d;font:italic 24px/33px Georgia,'Times New Roman',serif;">{value}</td></tr>""")
         else:
             classes = 'paragraph short' if len(paragraph) < 90 else 'paragraph'
-            rows.append(f'<tr><td class="{classes}" style="padding:0 0 18px;font:17px/27px Arial,Helvetica,sans-serif;color:#2e2a29;">{value}</td></tr>')
+            rows.append(f'<tr><td class="{classes}" style="padding:0 0 18px;font:17px/27px Arial,Helvetica,sans-serif;color:#242f39;">{value}</td></tr>')
     return '\n          '.join(rows)
 
 def build(folder, base_url=None):
@@ -38,11 +38,11 @@ def build(folder, base_url=None):
     copy = (folder/'email.txt').read_text()
     layout = (ROOT/'templates/card.html').read_text().replace('{{PREVIEW}}', html.escape(config['preheader']))
     layout = layout.replace('{{PARAGRAPHS}}', body_rows(copy))
-    link = f'<p style="margin:18px 0;text-align:center;font:13px/20px Arial,Helvetica,sans-serif;"><a style="color:#d8c6ae;" href="{html.escape(base)}">Открыть открытку в браузере</a></p>'
+    link = f'<p style="margin:18px 0;text-align:center;font:13px/20px Arial,Helvetica,sans-serif;"><a style="color:#f0d978;" href="{html.escape(base)}">Открыть открытку в браузере</a></p>'
 
     def render(mode):
         page = layout.replace('{{WEB_LINK}}', link if mode in ('cid','https') else '')
-        web_css = '.card{box-shadow:0 18px 60px rgba(0,0,0,.32)}'
+        web_css = '.card{box-shadow:0 16px 48px rgba(1,12,23,.46),0 0 80px rgba(40,121,176,.25)}'
         page = page.replace('{{WEB_CSS}}', web_css if mode in ('local','data') else '')
         for key,(name,subtype) in ASSETS.items():
             src = 'assets/' + name

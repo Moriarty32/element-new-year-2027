@@ -56,7 +56,7 @@ def verify(folder):
     cid_html = message.get_body(('html',)).get_content()
     parts = {p['Content-ID'].strip('<>'):p for p in message.walk() if p['Content-ID']}
     assert len(parts) == 3
-    images = ['gold-tree.jpg', 'logo-ink.png', 'gold-fir.jpg']
+    images = ['navy-tree.jpg', 'logo-ink.png', 'navy-fir.jpg']
     for mode, source in [('https',email_html),('cid',cid_html),('local',(folder/'index.html').read_text()),
                          ('data',(folder/'preview-offline.html').read_text())]:
         doc = Document(source)
@@ -69,10 +69,12 @@ def verify(folder):
         visible = normalize(html.unescape(re.sub('<[^>]*>', ' ',source)).replace('✷︎', ' '))
         assert 'В будущее — вместе!' in visible
         assert visible.split('Дорогие коллеги! ')[1].split(' Открыть открытку в браузере')[0] == expected
+        assert 'color:#e7c85a;' in source and 'color:#0d2b42;' in source
+        assert 'bgcolor="#03253f"' in source and 'height="106"' in source
         assert len(doc.images) == 3
         assert doc.images[1]['alt']=='ELEMENT GROUP' and '2027' in doc.images[0]['alt']
         assert doc.images[2]['alt']=='' and doc.images[2]['role']=='presentation'
-        assert not doc.backgrounds and 'paper-' not in source and 'bgcolor="#191618"' in source
+        assert not doc.backgrounds and 'paper-' not in source and 'bgcolor="#0d2b42"' in source
         assert all(img['width'] and img['height'] for img in doc.images)
         for src,name in zip([img['src'] for img in doc.images],images):
             asset = 'assets/'+name
@@ -93,10 +95,10 @@ def verify(folder):
         for path in z.namelist():
             assert z.read(path) == (folder/path).read_bytes()
     ratios = {key:contrast(color,'#ffffff') for key,color in {
-        'body':'#2e2a29','title':'#191618','greeting':'#795318','wish':'#805715','emphasis':'#875a13'}.items()}
-    ratios['signature'] = contrast('#f6eee1','#0b0603')
-    ratios['ending'] = contrast('#f5d493','#0b0603')
-    ratios['browser_link'] = contrast('#d8c6ae','#191618')
+        'body':'#242f39','title':'#0d2b42','greeting':'#72550a','wish':'#785a0d','emphasis':'#80610c'}.items()}
+    ratios['signature'] = contrast('#f6f7fb','#03253f')
+    ratios['ending'] = contrast('#e7c85a','#03253f')
+    ratios['browser_link'] = contrast('#f0d978','#0d2b42')
     assert min(ratios.values()) >= 4.5
     results = dict(file_validation='passed',email_html_bytes=len(email_html.encode()),
                    images_bytes=sum((folder/'assets'/i).stat().st_size for i in images),
@@ -108,7 +110,7 @@ def verify(folder):
         assert [c['width'] for c in checks]==[320,375,390,640,1280]
         for c in checks:
             assert c['width']==c['scrollWidth'] and c['card']==min(c['width'],640)
-            assert c['images']==[[1280,640],[480,238],[1280,192]]
+            assert c['images']==[[1280,640],[480,238],[1280,212]]
         results['chromium_browser_checks']=checks
     (folder/'validation.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     print(prefix, 'OK', len(results.get('chromium_browser_checks',[])), 'browser sizes',ratios)

@@ -1,26 +1,26 @@
 {
   "file_validation": "passed",
-  "email_html_bytes": 8882,
-  "images_bytes": 347477,
+  "email_html_bytes": 8883,
+  "images_bytes": 338457,
   "approved_text_matches_all_versions": true,
   "eml_inline_images": 3,
   "zip_verified": true,
   "contrast_ratios": {
-    "body": 14.2,
-    "title": 17.96,
-    "greeting": 6.85,
-    "wish": 6.38,
-    "emphasis": 6.0,
-    "signature": 17.51,
-    "ending": 14.13,
-    "browser_link": 10.78
+    "body": 13.63,
+    "title": 14.57,
+    "greeting": 6.96,
+    "wish": 6.43,
+    "emphasis": 5.78,
+    "signature": 14.64,
+    "ending": 9.56,
+    "browser_link": 10.34
   },
   "email_clients_tested": [],
   "chromium_browser_checks": [
     {
       "width": 320,
       "scrollWidth": 320,
-      "height": 1352,
+      "height": 1357,
       "images": [
         [
           1280,
@@ -32,7 +32,7 @@
         ],
         [
           1280,
-          192
+          212
         ]
       ],
       "card": 320
@@ -40,7 +40,7 @@
     {
       "width": 375,
       "scrollWidth": 375,
-      "height": 1262,
+      "height": 1268,
       "images": [
         [
           1280,
@@ -52,7 +52,7 @@
         ],
         [
           1280,
-          192
+          212
         ]
       ],
       "card": 375
@@ -60,7 +60,7 @@
     {
       "width": 390,
       "scrollWidth": 390,
-      "height": 1272,
+      "height": 1278,
       "images": [
         [
           1280,
@@ -72,7 +72,7 @@
         ],
         [
           1280,
-          192
+          212
         ]
       ],
       "card": 390
@@ -80,7 +80,7 @@
     {
       "width": 640,
       "scrollWidth": 640,
-      "height": 1201,
+      "height": 1211,
       "images": [
         [
           1280,
@@ -92,7 +92,7 @@
         ],
         [
           1280,
-          192
+          212
         ]
       ],
       "card": 640
@@ -100,7 +100,7 @@
     {
       "width": 1280,
       "scrollWidth": 1280,
-      "height": 1420,
+      "height": 1430,
       "images": [
         [
           1280,
@@ -112,7 +112,7 @@
         ],
         [
           1280,
-          192
+          212
         ]
       ],
       "card": 640
