@@ -1,54 +1,119 @@
 {
   "file_validation": "passed",
-  "email_html_bytes": 8959,
-  "hero_jpeg_bytes": 297585,
-  "images_have_alt_and_dimensions": true,
-  "email_image_urls_absolute_https": true,
-  "local_links_and_assets_exist": true,
-  "all_layout_tables_presentational": true,
-  "no_javascript_external_fonts_or_css_background_images": true,
-  "no_unresolved_template_variables": true,
-  "eml_plain_html_and_two_matching_inline_cid_parts": true,
-  "eml_sender_and_recipients_not_set": true,
-  "contrast_on_card_background": {
-    "body_text": 7.53,
-    "headings": 10.85,
-    "year_large_text": 4.03,
-    "small_label": 5.34
+  "email_html_bytes": 8766,
+  "images_bytes": 341498,
+  "approved_text_matches_all_versions": true,
+  "eml_inline_images": 3,
+  "zip_verified": true,
+  "contrast_ratios": {
+    "body": 16.66,
+    "title": 18.16,
+    "greeting": 15.45,
+    "wish": 12.34,
+    "signature": 13.86,
+    "browser_link": 10.25
   },
   "email_clients_tested": [],
-  "limitation": "Browser and source checks do not replace a real send through the selected email platform.",
-  "chromium_browser_checks": {
-    "viewports": [
-      {
-        "width": 320,
-        "documentWidth": 320,
-        "imagesLoaded": true,
-        "company": "С наступающим Новым годом!\n\nС наилучшими пожеланиями,\nкоманда «ELEMENT»",
-        "logoTarget": "https://element.ru/"
-      },
-      {
-        "width": 375,
-        "documentWidth": 375,
-        "imagesLoaded": true,
-        "company": "С наступающим Новым годом!\n\nС наилучшими пожеланиями,\nкоманда «ELEMENT»",
-        "logoTarget": "https://element.ru/"
-      },
-      {
-        "width": 600,
-        "documentWidth": 600,
-        "imagesLoaded": true,
-        "company": "С наступающим Новым годом!\n\nС наилучшими пожеланиями,\nкоманда «ELEMENT»",
-        "logoTarget": "https://element.ru/"
-      },
-      {
-        "width": 1280,
-        "documentWidth": 1280,
-        "imagesLoaded": true,
-        "company": "С наступающим Новым годом!\n\nС наилучшими пожеланиями,\nкоманда «ELEMENT»",
-        "logoTarget": "https://element.ru/"
-      }
-    ],
-    "hero_unchanged_sha256": "0fccb0048db01259509020de3350e87a38038cb36688bf9d1b503d454bcdca99"
-  }
+  "chromium_browser_checks": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "height": 1437,
+      "images": [
+        [
+          480,
+          238
+        ],
+        [
+          1280,
+          640
+        ],
+        [
+          1280,
+          192
+        ]
+      ],
+      "card": 320
+    },
+    {
+      "width": 375,
+      "scrollWidth": 375,
+      "height": 1340,
+      "images": [
+        [
+          480,
+          238
+        ],
+        [
+          1280,
+          640
+        ],
+        [
+          1280,
+          192
+        ]
+      ],
+      "card": 375
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1356,
+      "images": [
+        [
+          480,
+          238
+        ],
+        [
+          1280,
+          640
+        ],
+        [
+          1280,
+          192
+        ]
+      ],
+      "card": 390
+    },
+    {
+      "width": 640,
+      "scrollWidth": 640,
+      "height": 1281,
+      "images": [
+        [
+          480,
+          238
+        ],
+        [
+          1280,
+          640
+        ],
+        [
+          1280,
+          192
+        ]
+      ],
+      "card": 640
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "height": 1486,
+      "images": [
+        [
+          480,
+          238
+        ],
+        [
+          1280,
+          640
+        ],
+        [
+          1280,
+          192
+        ]
+      ],
+      "card": 640
+    }
+  ]
 }

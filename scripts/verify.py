@@ -6,6 +6,9 @@ from email import policy
 from email.parser import BytesParser
 import json
 import re
+import zipfile
+import html
+import base64
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,40 +24,6 @@ class Document(HTMLParser):
         if tag == 'a': self.links.append(d)
         if tag == 'table': self.tables.append(d)
 
-email_html = (ROOT / 'email.html').read_text()
-doc = Document(email_html)
-assert len(doc.images) == 2
-assert all(i.get('alt') and i.get('width') and i.get('height') for i in doc.images)
-assert all(i['src'].startswith('https://') for i in doc.images)
-assert all(t.get('role') == 'presentation' for t in doc.tables)
-assert all(a.get('href', '').startswith('https://') for a in doc.links)
-assert not any(t in doc.tags for t in ['script', 'iframe', 'link'])
-assert not re.search(r'\{\{|\}\}|background-image|font-face|calc\(', email_html)
-assert '2026' not in email_html
-assert 'prefers-color-scheme: dark' not in email_html
-assert len(email_html.encode()) < 100_000
-assert '<!--[if mso]>' in email_html and 'width="600"' in email_html
-
-message = BytesParser(policy=policy.default).parsebytes((ROOT / 'element-2027.eml').read_bytes())
-assert message.get_content_type() == 'multipart/alternative'
-assert message['X-Unsent'] == '1'
-assert not message.get('To') and not message.get('From')
-assert message.get_body(preferencelist=('plain',)).get_content().replace('\r\n', '\n').strip() == (ROOT / 'email.txt').read_text().strip()
-cid_html = message.get_body(preferencelist=('html',)).get_content()
-cid_references = set(re.findall(r'src="cid:([^"]+)"', cid_html))
-cid_parts = {part['Content-ID'].strip('<>'): part for part in message.walk() if part['Content-ID']}
-assert cid_references == set(cid_parts) and len(cid_parts) == 2
-for cid, part in cid_parts.items():
-    assert part.get_content_disposition() == 'inline'
-    assert part.get_payload(decode=True) == (ROOT / 'assets' / cid.split('@')[0]).read_bytes()
-
-for path in ['index.html']:
-    page = Document((ROOT / path).read_text())
-    for attrs in page.images + page.links:
-        url = attrs.get('src', attrs.get('href', ''))
-        if not url.startswith(('https://', '#')) and url != 'validation.json':
-            assert (ROOT / url).is_file(), (path, url)
-
 def luminance(color):
     channels = [int(color[n:n+2], 16) / 255 for n in (1, 3, 5)]
     linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
@@ -63,29 +32,86 @@ def contrast(a, b):
     values = sorted([luminance(a), luminance(b)])
     return round((values[1] + .05) / (values[0] + .05), 2)
 
-ratios = {label: contrast(color, '#e6eff9') for label, color in {
-    'body_text': '#304e64', 'headings': '#17364b', 'year_large_text': '#087cab', 'small_label': '#4b6476'
-}.items()}
-assert ratios['body_text'] >= 4.5 and ratios['headings'] >= 4.5
-assert ratios['small_label'] >= 4.5 and ratios['year_large_text'] >= 3
-results = {
-    'file_validation': 'passed',
-    'email_html_bytes': len(email_html.encode()),
-    'hero_jpeg_bytes': (ROOT / 'assets/hero-2027.jpg').stat().st_size,
-    'images_have_alt_and_dimensions': True,
-    'email_image_urls_absolute_https': True,
-    'local_links_and_assets_exist': True,
-    'all_layout_tables_presentational': True,
-    'no_javascript_external_fonts_or_css_background_images': True,
-    'no_unresolved_template_variables': True,
-    'eml_plain_html_and_two_matching_inline_cid_parts': True,
-    'eml_sender_and_recipients_not_set': True,
-    'contrast_on_card_background': ratios,
-    'email_clients_tested': [],
-    'limitation': 'Browser and source checks do not replace a real send through the selected email platform.'
-}
-browser = ROOT / 'output/playwright/browser-validation.json'
-if browser.exists():
-    results['chromium_browser_checks'] = json.loads(browser.read_text())
-(ROOT / 'validation.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n')
-print(json.dumps(results, ensure_ascii=False, indent=2))
+def normalize(text):
+    return ' '.join(text.split())
+
+def verify(folder):
+    config = json.loads((folder/'campaign.json').read_text())
+    base = config['preview_url']
+    prefix = 'element-2027' if folder == ROOT else 'element-prospects-2027'
+    copy = (folder/'email.txt').read_text()
+    expected = normalize(copy.split('Дорогие коллеги!')[1].split('https://')[0])
+    email_html = (folder/'email.html').read_text()
+    assert len(email_html.encode()) < 100_000
+    assert config['preheader'] in email_html
+    assert ('Приглашаем вас к сотрудничеству!' in copy) == (folder != ROOT)
+    assert ('Спасибо за ваше доверие' in copy) == (folder == ROOT)
+    message = BytesParser(policy=policy.default).parsebytes((folder/f'{prefix}.eml').read_bytes())
+    assert message.get_content_type() == 'multipart/alternative'
+    assert message['Subject'] == config['subject'] and message['X-Unsent'] == '1'
+    assert not message.get('To') and not message.get('From')
+    assert message.get_body(('plain',)).get_content().replace('\r\n','\n').strip() == copy.strip()
+    cid_html = message.get_body(('html',)).get_content()
+    parts = {p['Content-ID'].strip('<>'):p for p in message.walk() if p['Content-ID']}
+    assert len(parts) == 3
+    images = ['logo-gold.png', 'gold-tree.jpg', 'gold-fir.jpg']
+    for mode, source in [('https',email_html),('cid',cid_html),('local',(folder/'index.html').read_text()),
+                         ('data',(folder/'preview-offline.html').read_text())]:
+        doc = Document(source)
+        assert not re.search(r'\{\{|background-image|font-face|calc\(',source)
+        assert '<!--[if mso]>' in source and 'width="640"' in source
+        assert all(t.get('role')=='presentation' for t in doc.tables)
+        assert {'script','iframe','link'}.isdisjoint(doc.tags)
+        assert [a['href'] for a in doc.links] == ['https://element.ru/'] + ([base] if mode in ('https','cid') else [])
+        visible = normalize(html.unescape(re.sub('<[^>]*>', ' ',source)))
+        assert 'В будущее — вместе!' in visible
+        assert visible.split('Дорогие коллеги! ')[1].split(' Открыть открытку в браузере')[0] == expected
+        assert len(doc.images) == 3
+        assert doc.images[0]['alt']=='ELEMENT GROUP' and '2027' in doc.images[1]['alt']
+        assert doc.images[2]['alt']=='' and doc.images[2]['role']=='presentation'
+        for img,name in zip(doc.images, images):
+            assert img['width'] and img['height']
+            src = img['src']
+            asset = 'assets/'+name
+            content = (folder/asset).read_bytes()
+            assert content == (ROOT/asset).read_bytes()
+            if mode=='https': assert src == base+asset
+            if mode=='local': assert src == asset
+            if mode=='data': assert base64.b64decode(src.split(',',1)[1]) == content
+            if mode=='cid':
+                assert src == f'cid:{name}@{prefix}'
+                part = parts[src[4:]]
+                assert part.get_content_disposition()=='inline' and part.get_payload(decode=True)==content
+
+    with zipfile.ZipFile(folder/f'{prefix}-email.zip') as z:
+        assert z.testzip() is None
+        assert set(z.namelist()) == {'index.html','email.html','email.txt','preview-offline.html',
+                                    'campaign.json','README.md',prefix+'.eml', *('assets/'+i for i in images)}
+        for path in z.namelist():
+            assert z.read(path) == (folder/path).read_bytes()
+    ratios = {key:contrast(color,'#0e0906') for key,color in {
+        'body':'#f4eade','title':'#fff4df','greeting':'#ffdfaa','wish':'#f2c583','signature':'#e3d6c6'}.items()}
+    ratios['browser_link'] = contrast('#d8c6ae','#201b17')
+    assert min(ratios.values()) >= 4.5
+    results = dict(file_validation='passed',email_html_bytes=len(email_html.encode()),
+                   images_bytes=sum((folder/'assets'/i).stat().st_size for i in images),
+                   approved_text_matches_all_versions=True, eml_inline_images=len(parts),
+                   zip_verified=True, contrast_ratios=ratios, email_clients_tested=[])
+    browser = folder/'output/playwright/browser-validation.json'
+    if browser.exists() and browser.stat().st_mtime >= (folder/'templates/card.html' if (folder/'templates/card.html').exists() else ROOT/'templates/card.html').stat().st_mtime:
+        checks = json.loads(browser.read_text())
+        assert [c['width'] for c in checks]==[320,375,390,640,1280]
+        for c in checks:
+            assert c['width']==c['scrollWidth'] and c['card']==min(c['width'],640)
+            assert c['images']==[[480,238],[1280,640],[1280,192]]
+        results['chromium_browser_checks']=checks
+    (folder/'validation.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
+    print(prefix, 'OK', len(results.get('chromium_browser_checks',[])), 'browser sizes',ratios)
+
+def main(prospects_only=False):
+    if not prospects_only:
+        verify(ROOT)
+    verify(ROOT/'prospects')
+
+if __name__ == '__main__':
+    main()
