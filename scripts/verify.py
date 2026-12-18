@@ -56,7 +56,7 @@ def verify(folder):
     cid_html = message.get_body(('html',)).get_content()
     parts = {p['Content-ID'].strip('<>'):p for p in message.walk() if p['Content-ID']}
     assert len(parts) == 3
-    images = ['navy-tree.jpg', 'logo-ink.png', 'navy-fir.jpg']
+    images = ['element-globe-2027.jpg', 'logo-ink.png', 'navy-fir.jpg']
     for mode, source in [('https',email_html),('cid',cid_html),('local',(folder/'index.html').read_text()),
                          ('data',(folder/'preview-offline.html').read_text())]:
         doc = Document(source)
@@ -72,6 +72,8 @@ def verify(folder):
         assert 'color:#e7c85a;' in source and 'color:#0d2b42;' in source
         assert 'bgcolor="#03253f"' in source and 'height="106"' in source
         assert len(doc.images) == 3
+        assert doc.images[0]['width']=='640' and doc.images[0]['height']=='360'
+        assert 'Москва' in doc.images[0]['alt'] and config['hero_size']=='1284×722'
         assert doc.images[1]['alt']=='ELEMENT GROUP' and '2027' in doc.images[0]['alt']
         assert doc.images[2]['alt']=='' and doc.images[2]['role']=='presentation'
         assert not doc.backgrounds and 'paper-' not in source and 'bgcolor="#0d2b42"' in source
@@ -110,7 +112,7 @@ def verify(folder):
         assert [c['width'] for c in checks]==[320,375,390,640,1280]
         for c in checks:
             assert c['width']==c['scrollWidth'] and c['card']==min(c['width'],640)
-            assert c['images']==[[1280,640],[480,238],[1280,212]]
+            assert c['images']==[[1284,722],[480,238],[1280,212]]
         results['chromium_browser_checks']=checks
     (folder/'validation.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     print(prefix, 'OK', len(results.get('chromium_browser_checks',[])), 'browser sizes',ratios)

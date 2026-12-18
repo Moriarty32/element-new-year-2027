@@ -10,7 +10,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('navy-tree.jpg', 'jpeg'), 'FIR': ('navy-fir.jpg', 'jpeg')}
+ASSETS = {'LOGO': ('logo-ink.png', 'png'), 'HERO': ('element-globe-2027.jpg', 'jpeg'), 'FIR': ('navy-fir.jpg', 'jpeg')}
 
 def body_rows(copy):
     body = copy.split('Дорогие коллеги!', 1)[1].split('С наступающим Новым годом!', 1)[0].strip()
@@ -57,7 +57,7 @@ def build(folder, base_url=None):
 
     for name,mode in [('index.html','local'),('email.html','https'),('preview-offline.html','data')]:
         (folder/name).write_text(render(mode))
-    config.update(hero_size='1280×640', email_display_width=640)
+    config.update(hero_size='1284×722', email_display_width=640)
     (folder/'campaign.json').write_text(json.dumps(config, ensure_ascii=False, indent=2)+'\n')
     msg = EmailMessage(policy=policy.SMTP)
     msg['Subject'] = config['subject']

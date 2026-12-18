@@ -1,7 +1,7 @@
 {
   "file_validation": "passed",
-  "email_html_bytes": 10325,
-  "images_bytes": 338457,
+  "email_html_bytes": 10320,
+  "images_bytes": 459529,
   "approved_text_matches_all_versions": true,
   "eml_inline_images": 3,
   "zip_verified": true,
@@ -20,11 +20,11 @@
     {
       "width": 320,
       "scrollWidth": 320,
-      "height": 1893,
+      "height": 1913,
       "images": [
         [
-          1280,
-          640
+          1284,
+          722
         ],
         [
           480,
@@ -40,11 +40,11 @@
     {
       "width": 375,
       "scrollWidth": 375,
-      "height": 1754,
+      "height": 1777,
       "images": [
         [
-          1280,
-          640
+          1284,
+          722
         ],
         [
           480,
@@ -60,11 +60,11 @@
     {
       "width": 390,
       "scrollWidth": 390,
-      "height": 1714,
+      "height": 1738,
       "images": [
         [
-          1280,
-          640
+          1284,
+          722
         ],
         [
           480,
@@ -80,11 +80,11 @@
     {
       "width": 640,
       "scrollWidth": 640,
-      "height": 1497,
+      "height": 1537,
       "images": [
         [
-          1280,
-          640
+          1284,
+          722
         ],
         [
           480,
@@ -100,11 +100,11 @@
     {
       "width": 1280,
       "scrollWidth": 1280,
-      "height": 1763,
+      "height": 1802,
       "images": [
         [
-          1280,
-          640
+          1284,
+          722
         ],
         [
           480,
